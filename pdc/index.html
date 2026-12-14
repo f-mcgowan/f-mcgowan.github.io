@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design a distance-based motor tax · Féidhlim McGowan</title>
+<meta name="claude:search" content="An interactive calculator for designing a progressive distance-based motor tax. Users set a tax-free allowance, the number and width of distance bands, and the rate per 100 km for different car types, optionally with an extra allowance for rural areas. It shows the design as a sentence, a bar chart of rates and a table of what example drivers would pay. Similar to a road-pricing or pay-per-kilometre tax simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1015);--panel:light-dark(#f6eef2,#2a1820);--ink:light-dark(#2b2f36,#ece6ea);--soft:light-dark(#5b6270,#b9adb4);--brand:light-dark(#83003d,#ff8cbf);--accent:light-dark(#a80050,#ff5fa6);--line:light-dark(#dccbd4,#4a3340);--warn:light-dark(#fff4d6,#3d3110);--warnline:light-dark(#c99a00,#d9b13a);--small:#2f7fc1;--large:#d0021b;--phev:#8e44ad;--ev:#00a65a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2{color:var(--brand);line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.5vw,44px);font-weight:800}
+h2{font-size:22px;font-weight:700;margin-bottom:12px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--brand);color:#fff;padding:28px 0 24px}
+header h1{color:#fff}
+header p{max-width:70ch;margin:10px 0 0;font-size:18px;opacity:.95}
+header .by{font-size:16px;opacity:1;margin-top:12px;font-weight:600}
+footer{border-top:1px solid var(--line);padding:22px 0 36px;font-size:15px;color:var(--soft)}footer b{color:var(--brand)}
+.mode{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.mode button{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer;font-weight:600}
+.mode button[aria-pressed=true]{background:#fff;color:#83003d}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Design a distance-based motor tax</h1>
+    <p>Instead of a flat yearly motor tax, drivers would pay per kilometre driven, after a tax-free allowance. Carbon tax on fuel stays as it is. Set the design with the controls and see what different drivers would pay. Try at least three designs.</p>
+    <p class="by">Created by Féidhlim McGowan, University of Galway</p>
+    <div class="mode" role="group" aria-label="Design option">
+      <button id="m1" aria-pressed="true">Same allowance everywhere</button>
+      <button id="m2" aria-pressed="false">Extra allowance for rural areas</button>
+    </div>
+  </div>
+</header>
+
+<style>
+main{padding:24px 0 40px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.controls{background:var(--panel);border-radius:14px;padding:20px}
+.ctl{margin-bottom:20px}
+.ctl label{display:block;font-weight:600;margin-bottom:4px}
+.ctl .hint{font-size:14px;color:var(--soft);margin:0 0 6px}
+.row{display:flex;gap:12px;align-items:center}
+.row input[type=range]{flex:1;accent-color:var(--accent);height:44px}
+.num{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;width:8.2em}
+.num span{color:var(--soft);font-size:15px}
+.num input{border:0;background:transparent;color:var(--ink);width:100%;padding:8px 2px;font-size:16px;text-align:right}
+.num input:focus{outline:none}.num:focus-within{outline:3px solid var(--accent);outline-offset:1px}
+.check{display:none;margin-top:8px;background:var(--warn);border:1.5px solid var(--warnline);border-radius:8px;padding:10px 12px;font-size:15px}
+.check.on{display:block}
+.check button{margin:8px 8px 0 0;min-height:40px;padding:0 14px;border-radius:8px;border:1.5px solid var(--brand);background:var(--bg);color:var(--brand);font-weight:600;cursor:pointer}
+.check button.pri{background:var(--brand);color:#fff}
+.sub{border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+.sub h3{font-size:17px;margin:0 0 10px;color:var(--brand)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.rural{display:none}.rural.on{display:block}.same.off{display:none}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.presets button{min-height:44px;padding:0 14px;border-radius:8px;border:1.5px solid var(--brand);background:transparent;color:var(--brand);font-weight:600;cursor:pointer}
+</style>
+<main class="wrap">
+<div class="grid">
+<section class="controls" aria-label="Design controls">
+  <h2>Your design</h2>
+  <div id="ctls"></div>
+  <div class="presets" aria-label="Example designs">
+    <button data-p="flat">Example: flat</button>
+    <button data-p="prog">Example: progressive</button>
+    <button data-p="steep">Example: steep</button>
+  </div>
+</section>
+
+<style>
+.out{display:grid;gap:22px}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:18px 20px}
+.story{font-size:18px;margin:0}
+.story b{color:var(--brand)}
+.bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;align-items:end;height:250px;border-bottom:1.5px solid var(--line);padding-top:22px}
+.grp{display:flex;gap:3px;align-items:flex-end;height:100%;justify-content:center}
+.col{flex:1;max-width:34px;border-radius:4px 4px 0 0;position:relative}
+.col span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;padding-bottom:2px}
+.free{align-self:center;font-size:14px;color:var(--soft);text-align:center}
+.blabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;font-size:13px;color:var(--soft);text-align:center;margin-top:6px}
+details{margin-top:14px;font-size:15px}summary{cursor:pointer;color:var(--brand);font-weight:600;min-height:32px}
+.ass{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12em),1fr));gap:10px;margin-top:8px}.ass label{font-size:14px;display:block}
+.ass .num{width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:15px;margin-top:12px;color:var(--soft)}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--brand);font-weight:700}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:20px;font-weight:800;color:var(--accent)}
+.you{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr));gap:12px;align-items:end}
+.you label{font-size:15px;font-weight:600;display:block;margin-bottom:4px}
+.you select,.you .num{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 8px}
+.result{margin-top:14px;font-size:19px}
+.note{font-size:14px;color:var(--soft);margin:8px 0 0}
+svg text{font:13px "Source Sans 3",system-ui,sans-serif;fill:var(--soft)}
+</style>
+<section class="out" aria-live="polite">
+  <div class="card"><h2>In words</h2><p class="story" id="story"></p></div>
+  <div class="card"><h2>Rate per 1,000 km in each band</h2><div class="bars" id="bars"></div><div class="blabs" id="blabs"></div><div class="legend" id="legend"></div></div>
+  <div class="card"><h2>What four drivers would pay per year</h2><div class="scroll"><table class="stack" id="people"></table></div><p class="note">Example drivers. “Now” is the 2026 annual motor tax for each car plus the carbon tax on the fuel it uses. “/t CO₂” divides each payment by the car’s estimated yearly emissions, including from charging. Both use the assumptions below. Simplifying assumption: the per-tonne figures treat each whole payment as a price on CO₂. Motor tax also covers road damage and other costs, but for cars registered since July 2008 it is set by test-cycle CO₂ bands (engine size before that). The progressive distance charge (PDC) replaces motor tax only: carbon tax on fuel stays at current rates, so the same pump price applies to private and commercial vehicles. Brian’s CO₂ figure is an assumed typical value for this kind of car.</p>
+<details><summary>Assumptions for carbon tax and emissions</summary><div class="ass" id="ass"></div><p class="note">Carbon tax excludes VAT. Petrol 2.31 kg CO₂ per litre, diesel 2.68 kg. Electricity carries no carbon tax. Electric cars: a home share at the home-charging intensity (night-time charging, no solar panels), the rest at the public-charging intensity. Plug-in hybrids charge only at home. Plug-in hybrid electric share: real-world private cars in Europe average about 45–49% (ICCT and Fraunhofer ISI, 2022).</p></details></div>
+  <div class="card"><h2>Annual distance charge by distance driven</h2><p class="note" id="cnote" style="margin:-6px 0 8px"></p><svg id="chart" width="100%" height="300" role="img" aria-label="Line chart of annual charge by kilometres driven for each car type"></svg></div>
+  <div class="card"><h2>What would you pay?</h2>
+    <div class="you">
+      <div><label for="yt">Your car</label><select id="yt"></select></div>
+      <div><label for="yk">Kilometres a year</label><div class="num"><input id="yk" inputmode="numeric" value="15000" aria-label="Kilometres a year"><span>km</span></div></div>
+      <div class="rural" id="ylw"><label for="yl">Where you live</label><select id="yl"><option value="u">City or town</option><option value="r">Rural area</option></select></div>
+      <div><label for="ym">Annual motor tax you pay now</label><div class="num"><span>€</span><input id="ym" inputmode="numeric" value="" placeholder="optional" aria-label="Motor tax you pay now in euro"></div></div>
+    </div>
+    <p class="result" id="yr"></p>
+  </div>
+</section>
+</div>
+</main>
+<footer><div class="wrap"><p><b>Progressive distance charge (PDC) calculator</b> created by <a href="https://f-mcgowan.github.io/" style="color:inherit">Féidhlim McGowan</a>, University of Galway · feidhlim.mcgowan@universityofgalway.ie</p><p>A research tool for an early-stage study. Rates, drivers and assumptions are illustrative, not a policy proposal. Please credit the author when sharing or adapting it. © 2026 Féidhlim McGowan.</p></div></footer>
+
+<script>
+{
+const TYPES=[
+  {k:"ev",name:"Electric",c:"var(--ev)",fuel:"",l:0},
+  {k:"phev",name:"Plug-in hybrid",c:"var(--phev)",fuel:"petrol",l:6.5},
+  {k:"small",name:"Petrol or diesel, up to 1.6 litres",c:"var(--small)",fuel:"petrol",l:6},
+  {k:"large",name:"Petrol or diesel, over 1.6 litres",c:"var(--large)",fuel:"diesel",l:7}];
+const C=[
+  {id:"free",label:"Tax-free kilometres per year",hint:"Kilometres before the tax applies",min:0,max:10000,step:500,v:3000,pre:"",suf:"km",same:1},
+  {id:"ufree",label:"Tax-free kilometres: city or town",hint:"Allowance for households in cities and towns",min:0,max:10000,step:500,v:2000,pre:"",suf:"km",rural:1},
+  {id:"rfree",label:"Tax-free kilometres: rural areas",hint:"Allowance for rural households",min:0,max:15000,step:500,v:4000,pre:"",suf:"km",rural:1},
+  {id:"end1",label:"First band ends at",hint:"The first band runs from the tax-free allowance up to here, for everyone",min:1000,max:30000,step:1000,v:10000,pre:"",suf:"km"},
+  {id:"bands",label:"Number of bands",hint:"Bands after the tax-free allowance; the last band has no upper limit",min:1,max:6,step:1,v:3,pre:"",suf:""},
+  {id:"width",label:"Width of each later band",hint:"Kilometres in each band after the first (the last band has no upper limit)",min:1000,max:20000,step:1000,v:7000,pre:"",suf:"km"},
+  {id:"mult",label:"Multiply the rate with each band",hint:"Each band’s rate is the previous band’s rate times this, for every car type (×2 doubles it)",min:1,max:4,step:0.25,v:2,pre:"×",suf:""},
+  {id:"top",label:"Multiply the rate in the top band",hint:"The top band’s rate is the band below’s rate times this (×1.5 adds half again)",min:1,max:4,step:0.25,v:1.5,pre:"×",suf:""},
+  {id:"ev",label:"Electric",hint:"Euro per 1,000 km",min:0,max:200,step:5,v:10,pre:"€",suf:"",sub:"Rates in the first band, per 1,000 km",dot:"var(--ev)"},
+  {id:"phev",label:"Plug-in hybrid",hint:"Euro per 1,000 km",min:0,max:200,step:5,v:15,pre:"€",suf:"",dot:"var(--phev)"},
+  {id:"small",label:"Petrol or diesel, up to 1.6 litres",hint:"Euro per 1,000 km",min:0,max:200,step:5,v:20,pre:"€",suf:"",dot:"var(--small)"},
+  {id:"large",label:"Petrol or diesel, over 1.6 litres",hint:"Euro per 1,000 km",min:0,max:200,step:5,v:30,pre:"€",suf:"",dot:"var(--large)"}];
+const PRE={flat:{free:3000,ufree:2000,rfree:4000,end1:10000,bands:1,width:7000,mult:1,top:1,small:25,large:35,phev:20,ev:10},prog:{free:3000,ufree:2000,rfree:4000,end1:10000,bands:3,width:7000,mult:2,top:1.5,small:20,large:30,phev:15,ev:10},steep:{free:5000,ufree:4000,rfree:8000,end1:10000,bands:4,width:5000,mult:3,top:3,small:10,large:20,phev:10,ev:5}};
+const PEOPLE=[
+  {n:"Aoife",d:"Lives in a city, drives to the shops and to visit family",car:"2007 1.2-litre petrol hatchback (engine-size band 1,101–1,200 cc)",t:"small",km:6000,loc:"u",now:330},
+  {n:"Brian",d:"Lives in a rural area, commutes 40 km each way",car:"2016 2-litre diesel SUV, 145 g/km NEDC (band C)",t:"large",km:25000,loc:"r",now:400},
+  {n:"Ciara",d:"Lives in a town, drives for work and weekends",car:"2023 electric car (0 g/km)",t:"ev",km:15000,loc:"u",now:120},
+  {n:"Declan",d:"Lives in a rural area, charges at home, uses petrol on long trips",car:"2021 petrol plug-in hybrid, 1–50 g/km WLTP",t:"phev",km:18000,loc:"r",now:140}];
+let A={ct:71,evkwh:17,phevkwh:18,phevel:45,gpub:200,ghome:170,home:50};TYPES.forEach(t=>A[t.k]=t.l);
+const KG={petrol:2.31,diesel:2.68};
+const grid=()=>(A.home/100*A.ghome+(1-A.home/100)*A.gpub)/1000; // kg per kWh
+const fuelKm=(t,k)=>t==="phev"?k*(1-A.phevel/100):k; // km driven on fuel
+const co2=(t,k)=>{const T=TYPES.find(y=>y.k===t);let kg=T.fuel?fuelKm(t,k)/100*A[t]*KG[T.fuel]:0;if(t==="ev")kg+=k/100*A.evkwh*grid();if(t==="phev")kg+=k*A.phevel/100/100*A.phevkwh*A.ghome/1000;return kg/1000}; // tonnes
+const carbon=(t,k)=>{const T=TYPES.find(y=>y.k===t);return T.fuel?fuelKm(t,k)/100*A[t]*KG[T.fuel]/1000*A.ct:0};
+let S={rural:false};C.forEach(c=>S[c.id]=c.v);
+try{const s=JSON.parse(localStorage.getItem("kmtax12")||"null");if(s){Object.assign(S,s.S||{});Object.assign(A,s.A||{})}}catch(e){}
+const eur=v=>"€"+Math.round(v).toLocaleString("en-IE");
+const eur2=v=>"€"+(Math.round(v*100)/100).toLocaleString("en-IE",{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
+const km=v=>Math.round(v).toLocaleString("en-IE")+" km";
+const fmt=(c,v)=>c.pre==="€"||c.pre==="×"?v.toLocaleString("en-IE",{maximumFractionDigits:2}):Math.round(v).toLocaleString("en-IE");
+
+// build controls
+const box=document.getElementById("ctls");
+box.innerHTML=C.map(c=>`${c.sub?`<div class="sub"><h3>${c.sub}</h3></div>`:""}<div class="ctl${c.rural?" rural":""}${c.same?" same":""}" id="w_${c.id}">
+<label for="r_${c.id}">${c.dot?`<span class="dot" style="background:${c.dot}"></span>`:""}${c.label}</label><p class="hint">${c.hint}</p>
+<div class="row"><input type="range" id="r_${c.id}" min="${c.min}" max="${c.max}" step="${c.step}">
+<div class="num">${c.pre?`<span>${c.pre}</span>`:""}<input id="n_${c.id}" inputmode="decimal" aria-label="${c.label}">${c.suf?`<span>${c.suf}</span>`:""}</div></div>
+<div class="check" id="k_${c.id}" role="alert"></div></div>`).join("");
+
+const parse=s=>{const t=String(s).replace(/[€×x\s,]/g,"").replace(/km$/i,"");return t===""||isNaN(+t)?NaN:+t};
+function setVal(c,v){S[c.id]=v;document.getElementById("r_"+c.id).value=v;document.getElementById("n_"+c.id).value=fmt(c,v);hideCheck(c);render()}
+function hideCheck(c){const k=document.getElementById("k_"+c.id);k.className="check";k.innerHTML=""}
+function showCheck(c,msg,opts){const k=document.getElementById("k_"+c.id);k.className="check on";
+  k.innerHTML=`<div>${msg}</div>`+opts.map((o,i)=>`<button class="${i===0?"pri":""}" data-v="${o.v}">${o.t}</button>`).join("");
+  k.querySelectorAll("button").forEach(b=>b.onclick=()=>setVal(c,+b.dataset.v))}
+function typed(c){
+  const el=document.getElementById("n_"+c.id),raw=el.value,v=parse(raw),old=S[c.id];
+  if(isNaN(v)){showCheck(c,`“${raw}” isn't a number.`,[{t:"Keep "+fmt(c,old),v:old}]);return}
+  const snap=x=>Math.round(x/c.step)*c.step;
+  if(v<0){showCheck(c,`The value can't be negative.`,[{t:"Use "+fmt(c,Math.min(c.max,-v)),v:snap(Math.min(c.max,-v))},{t:"Keep "+fmt(c,old),v:old}]);return}
+  // typo check: about 10 or 100 times bigger or smaller than before
+  if(old>0&&v>0){const r=v/old;for(const p of[10,100,1000]){
+    if(Math.abs(r/p-1)<0.06||Math.abs(r*p-1)<0.06){const big=r>1;
+      const inR=v>=c.min&&v<=c.max;
+      const opts=[{t:"Use "+fmt(c,old)+" instead",v:old}];if(inR)opts.unshift({t:"Yes, use "+fmt(c,v),v:snap(v)});
+      showCheck(c,`You typed ${fmt(c,v)}, which is ${p} times ${big?"more":"less"} than ${fmt(c,old)}. Is a zero ${big?"extra":"missing"}?`+(inR?"":` It's also outside the range ${fmt(c,c.min)} to ${fmt(c,c.max)}.`),opts);return}}}
+  if(v>c.max||v<c.min){const cl=Math.min(c.max,Math.max(c.min,v));showCheck(c,`${fmt(c,v)} is outside the range ${fmt(c,c.min)} to ${fmt(c,c.max)}.`,[{t:"Use "+fmt(c,cl),v:snap(cl)},{t:"Keep "+fmt(c,old),v:old}]);return}
+  setVal(c,snap(v))}
+C.forEach(c=>{const r=document.getElementById("r_"+c.id),n=document.getElementById("n_"+c.id);
+  r.value=S[c.id];n.value=fmt(c,S[c.id]);
+  r.addEventListener("input",()=>setVal(c,+r.value));
+  n.addEventListener("change",()=>typed(c));
+  n.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();typed(c)}})});
+
+// mode
+const m1=document.getElementById("m1"),m2=document.getElementById("m2");
+function setMode(r){S.rural=r;m1.setAttribute("aria-pressed",!r);m2.setAttribute("aria-pressed",r);
+  document.querySelectorAll(".rural").forEach(e=>e.classList.toggle("on",r));document.querySelectorAll(".same").forEach(e=>e.classList.toggle("off",r));render()}
+m1.onclick=()=>setMode(false);m2.onclick=()=>setMode(true);
+document.querySelectorAll(".presets button").forEach(b=>b.onclick=()=>{const p=PRE[b.dataset.p];C.forEach(c=>{if(p[c.id]!==undefined)setVal(c,p[c.id])})});
+
+// model
+const rate=(t,b)=>b>0&&b===S.bands-1?S[t]*Math.pow(S.mult,b-1)*S.top:S[t]*Math.pow(S.mult,b);
+const allow=loc=>S.rural?(loc==="r"?S.rfree:S.ufree):S.free;
+const edge=b=>S.end1+b*S.width; // upper edge of band b
+function charge(t,k,loc){const a=allow(loc);let tot=0;
+  for(let b=0;b<S.bands;b++){const lo=Math.max(a,b===0?0:edge(b-1)),hi=b===S.bands-1?Infinity:edge(b),amt=Math.max(0,Math.min(k,hi)-lo);tot+=amt/1000*rate(t,b)}return tot}
+const kk=v=>(v/1000).toLocaleString("en-IE",{maximumFractionDigits:1});
+function bandLabel(b){const hi=edge(b);const lo=b===0?(S.rural?`${kk(S.ufree)}k (rural ${kk(S.rfree)}k)`:`${kk(S.free)}k`):kk(edge(b-1))+"k";return b===S.bands-1?`${b===0?lo:kk(edge(b-1))+"k"}+ km`:`${lo}–${kk(hi)}k km`}
+
+// your car select
+const yt=document.getElementById("yt");yt.innerHTML=TYPES.map(t=>`<option value="${t.k}">${t.name}</option>`).join("");
+["yt","yk","yl","ym"].forEach(id=>document.getElementById(id).addEventListener("input",render));
+
+function render(){
+  try{localStorage.setItem("kmtax12",JSON.stringify({S,A}))}catch(e){}
+  // story
+  const PH={ev:"an electric car",phev:"a plug-in hybrid",small:"a petrol or diesel car up to 1.6 litres",large:"a petrol or diesel car over 1.6 litres"};
+  const rl=b=>TYPES.map((t,i)=>`${i===TYPES.length-1?"and ":""}<b>${eur2(rate(t.k,b))}</b> for ${PH[t.k]}`).join(", ");
+  let s=S.rural?`The first <b>${km(S.ufree)}</b> each year are tax-free in cities and towns, and the first <b>${km(S.rfree)}</b> in rural areas. `:`The first <b>${km(S.free)}</b> each year are tax-free. `;
+  if(S.bands===1)s+=`After that, every 1,000 km costs ${rl(0)}.`;
+  else s+=`After that there are <b>${S.bands} bands</b>: the first runs to ${km(S.end1)} for everyone${S.bands>2?`, the next ${S.bands===3?"to "+km(edge(1)):"are "+km(S.width)+" wide"}`:""}, and the last has no upper limit. In the first band, every 1,000 km costs ${rl(0)}. `+(()=>{const w=m=>m===1?"stays the same":m===2?"<b>doubles</b>":m===1.5?"rises by <b>half</b>":`is multiplied by <b>${m.toLocaleString("en-IE")}</b>`;
+     if(S.bands===2)return `In the top band the rate ${w(S.top)}.`;
+     if(S.mult===S.top)return `The rate ${w(S.mult)} in each further band.`;
+     return S.bands===3?`The rate ${w(S.mult)} in the second band, then ${w(S.top)} again in the top band.`:`The rate ${w(S.mult)} in each band up to the top band, where it ${w(S.top)} again.`})();
+  document.getElementById("story").innerHTML=s;
+  // vertical bars
+  const maxR=Math.max(1,...TYPES.map(t=>rate(t.k,S.bands-1)));
+  let h=`<div class="free">Tax-free</div>`,lab=`<div>0–${S.rural?kk(S.ufree)+"k (rural "+kk(S.rfree)+"k)":kk(S.free)+"k"} km</div>`;
+  for(let b=0;b<S.bands;b++){h+=`<div class="grp">`+TYPES.map(t=>{const r=rate(t.k,b);return `<div class="col" style="height:${r/maxR*100}%;background:${t.c}" title="${t.name}: ${eur2(r)}"><span>${eur2(r)}</span></div>`}).join("")+`</div>`;lab+=`<div>${bandLabel(b)}</div>`}
+  document.getElementById("bars").innerHTML=h;document.getElementById("blabs").innerHTML=lab;
+  document.getElementById("legend").innerHTML=TYPES.map(t=>`<span><span class="dot" style="background:${t.c}"></span>${t.name}</span>`).join("");
+  // people
+  document.getElementById("people").innerHTML=`<thead><tr><th>Driver</th><th class="n">Km a year</th><th class="n">Now: motor tax + carbon tax</th><th class="n">PDC: distance charge + carbon tax</th></tr></thead><tbody>`+
+    PEOPLE.map(p=>{const v=charge(p.t,p.km,p.loc),c=carbon(p.t,p.km),T=TYPES.find(y=>y.k===p.t),t=co2(p.t,p.km),pt=x=>t>0?`<span style="white-space:nowrap">${eur(x/t)}/t CO₂</span>`:"";return `<tr><td><b style="color:${T.c}">${p.n}</b> <span class="dot" style="background:${T.c};margin-left:4px"></span><br><span class="note">${p.car}. ${p.d}</span></td><td class="n">${p.km.toLocaleString("en-IE")}<br><span class="note"><span style="white-space:nowrap">${t.toLocaleString("en-IE",{maximumFractionDigits:2})} t CO₂</span></span></td><td class="n"><b class="big" style="color:var(--ink)">${eur(p.now+c)}</b><br><span class="note">${eur(p.now)} + ${eur(c)}<br>${pt(p.now+c)}</span></td><td class="n"><b class="big">${eur(v+c)}</b><br><span class="note">${eur(v)} + ${eur(c)}<br>${pt(v+c)}</span></td></tr>`}).join("")+`</tbody>`;
+  draw();
+  // you
+  const t=yt.value,k=parse(document.getElementById("yk").value),loc=document.getElementById("yl").value,now=parse(document.getElementById("ym").value);
+  const yr=document.getElementById("yr");
+  if(isNaN(k)||k<0){yr.textContent="Enter the kilometres you drive in a year.";return}
+  const v=charge(t,k,S.rural?loc:"u"),c=carbon(t,k),pdc=v+c;
+  let txt=`At ${km(k)} a year, under the PDC you would pay <b class="big">${eur(pdc)}</b> a year`+(c>0?` (${eur(v)} distance charge + ${eur(c)} carbon tax on fuel)`:"");
+  if(k>100000)txt+=` (that's a lot of kilometres: check for an extra zero)`;
+  if(!isNaN(now)&&now>=0&&document.getElementById("ym").value!==""){const tot=now+c,d=pdc-tot;txt+=`. Now you pay about ${eur(tot)}: ${eur(now)} motor tax plus ${eur(c)} carbon tax on fuel. That's ${d>=0?eur(d)+" more":eur(-d)+" less"} under the PDC`}
+  else txt+=`. Enter your motor tax to compare with what you pay now`;
+  yr.innerHTML=txt+".";
+}
+// assumptions
+const ass=document.getElementById("ass");
+const AF=[...TYPES.filter(t=>t.fuel).map(t=>({k:t.k,l:t.k==="phev"?"Plug-in hybrid: litres per 100 km when on petrol":`${t.name}: litres per 100 km (${t.fuel})`,u:"l",mx:30})),
+  {k:"phevel",l:"Plug-in hybrid: share of km on electricity (all charged at home)",u:"%",mx:100},{k:"phevkwh",l:"Plug-in hybrid: kWh per 100 km on electricity",u:"kWh",mx:60},{k:"evkwh",l:"Electric: kWh per 100 km",u:"kWh",mx:60},
+  {k:"gpub",l:"Public charging: g CO₂ per kWh",u:"g",mx:1000},{k:"ghome",l:"Home charging: g CO₂ per kWh",u:"g",mx:1000},{k:"home",l:"Share of charging at home",u:"%",mx:100},
+  {k:"ct",l:"Carbon tax per tonne of CO₂",u:"€",pre:1,mx:1000}];
+ass.innerHTML=AF.map(a=>`<div><label for="a_${a.k}">${a.l}</label><div class="num">${a.pre?`<span>${a.u}</span>`:""}<input id="a_${a.k}" inputmode="decimal" value="${A[a.k]}">${a.pre?"":`<span>${a.u}</span>`}</div></div>`).join("");
+ass.querySelectorAll("input").forEach(i=>i.addEventListener("change",()=>{const v=parse(i.value),k=i.id.slice(2),a=AF.find(z=>z.k===k);if(!isNaN(v)&&v>=0&&v<=a.mx){A[k]=v}else i.value=A[k];render()}));
+// chart
+const svg=document.getElementById("chart");
+function draw(){document.getElementById("cnote").textContent="Distance charge only, excluding carbon tax on fuel"+(S.rural?"; city or town allowance":"");
+  const W=svg.clientWidth||600,H=300,l=58,r=12,t=14,b=40,KM=40000;
+  const mx=Math.max(100,...TYPES.map(T=>charge(T.k,KM,"u")));
+  const step=[100,200,250,500,1000,2000,2500,5000].find(s=>mx/s<=6)||10000,top=Math.ceil(mx/step)*step;
+  const X=k=>l+k/KM*(W-l-r),Y=v=>t+(1-v/top)*(H-t-b);
+  let g="";
+  for(let v=0;v<=top;v+=step)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">€${v.toLocaleString("en-IE")}</text>`;
+  for(let k=0;k<=KM;k+=10000)g+=`<text x="${X(k)}" y="${H-b+18}" text-anchor="${k===KM?"end":k===0?"start":"middle"}">${k?k/1000+",000 km":"0 km"}</text>`;
+  TYPES.forEach(T=>{let d="";for(let k=0;k<=KM;k+=250)d+=(k?"L":"M")+X(k).toFixed(1)+" "+Y(charge(T.k,k,"u")).toFixed(1);
+    g+=`<path d="${d}" fill="none" stroke="${T.c}" stroke-width="3"/>`;
+});
+  const ends=TYPES.map(T=>({T,v:charge(T.k,KM,"u")})).sort((a,b)=>b.v-a.v);let last=-1e9;
+  ends.forEach(e=>{let y=Y(e.v)-6;if(y<last+15)y=last+15;last=y;g+=`<text x="${W-r}" y="${y}" text-anchor="end" style="fill:${e.T.c};font-weight:700">${eur(e.v)}</text>`});
+  svg.style.color="var(--ink)";svg.innerHTML=g}
+new ResizeObserver(draw).observe(svg);
+setMode(!!S.rural);
+}
+</script>
+</body>
+</html>
