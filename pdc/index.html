@@ -77,10 +77,12 @@ h3.lead{font-size:17px;margin:14px 0 8px;color:var(--ink)}
 .seg button[aria-pressed=true]{background:var(--brand);color:#fff}.seg button:disabled{cursor:default}
 .prev{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:4px 12px 12px;margin:6px 0 12px}
 .prow{margin-top:8px}.prow .pl{font-size:14px;color:var(--soft);margin-bottom:3px}
-.pbar{display:flex;height:30px;border-radius:6px;overflow:hidden}
-.pbar div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;border-right:2px solid var(--bg)}
-.pbar .tf{background:light-dark(#e9dde3,#4a3340);color:var(--ink)}
-.plab{display:flex;font-size:12px;color:var(--soft)}.plab div{text-align:center;white-space:nowrap;overflow:hidden}
+.pbar{display:flex}.pseg{min-width:max-content}
+.pb{display:flex;align-items:center;justify-content:center;height:30px;padding:0 6px;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;border-right:2px solid var(--bg)}
+.pseg:first-child .pb{border-radius:6px 0 0 6px}.pseg:last-child .pb{border-radius:0 6px 6px 0;border-right:0}
+.pb.tf{background:light-dark(#e9dde3,#4a3340);color:var(--ink)}
+@media(max-width:639px){.pb{padding:0 4px;font-size:11px}.pk{font-size:11px!important;padding:0 2px!important}}
+.pk{font-size:12px;color:var(--soft);text-align:center;white-space:nowrap;padding:0 4px}
 .hint1{color:var(--accent);font-weight:600;font-size:15px;margin:0 0 8px}
 .out.pending .card:not(#ph){display:none}#ph{display:none}.out.pending #ph{display:block}
 .mode button:disabled{opacity:.5;cursor:default}
@@ -292,8 +294,8 @@ function preview(){
   const ed=b=>D.end1+b*D.width,max=D.bands>1?ed(D.bands-2)+D.width:Math.max(D.end1,D.free,D.rural?D.rfree:0)+D.width;
   const shades=["#83003d","#a80050","#c4306f","#d85a8c","#e283a9","#eba7c2"];
   const row=(name,a)=>{const segs=[{lo:0,hi:Math.min(a,max),t:"Tax-free",tf:1}];
-    for(let b=0;b<D.bands;b++){const lo=Math.max(a,b===0?0:ed(b-1)),hi=b===D.bands-1?max:ed(b);if(hi>lo)segs.push({lo,hi,t:"Band "+(b+1),c:shades[b],open:b===D.bands-1})}
-    return `<div class="prow">${name?`<div class="pl">${name}</div>`:""}<div class="pbar">`+segs.map(s=>`<div class="${s.tf?"tf":""}" style="flex:${s.hi-s.lo};${s.c?"background:"+s.c:""}">${s.t}</div>`).join("")+`</div><div class="plab">`+segs.map(s=>`<div style="flex:${s.hi-s.lo}">${s.open?dk(s.lo)+"+":(s.lo?dk(s.lo):"0")+"–"+dk(s.hi)}</div>`).join("")+`</div></div>`};
+    for(let b=0;b<D.bands;b++){const lo=Math.max(a,b===0?0:ed(b-1)),hi=b===D.bands-1?max:ed(b);if(hi>lo)segs.push({lo,hi,t:(window.innerWidth<640&&D.bands>4?"B":"Band ")+(b+1),c:shades[b],open:b===D.bands-1})}
+    return `<div class="prow">${name?`<div class="pl">${name}</div>`:""}<div class="pbar">`+segs.map(s=>`<div class="pseg" style="flex:${s.hi-s.lo} 1 0"><div class="pb${s.tf?" tf":""}" style="${s.c?"background:"+s.c:""}">${s.t}</div><div class="pk">${s.open?dk(s.lo)+"+":(s.lo?dk(s.lo):"0")+"–"+dk(s.hi)}</div></div>`).join("")+`</div></div>`};
   let h=D.rural?row("Cities and towns",D.free)+row("Rural areas",D.rfree):row("",D.free);
   if(Math.max(D.free,D.rural?D.rfree:0)>=D.end1)h+=`<p class="hint1">The tax-free allowance reaches past the end of the first band, so that band is skipped.</p>`;
   document.getElementById("prev").innerHTML=h;document.getElementById("hint1").textContent=""}
