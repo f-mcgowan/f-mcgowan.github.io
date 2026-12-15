@@ -39,10 +39,6 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;font-size:15px;color
     <h1>Design a distance-based motor tax</h1>
     <p>Instead of a flat yearly motor tax, drivers would pay per kilometre driven, after a tax-free allowance. Carbon tax on fuel stays as it is. Set the design with the controls and see what different drivers would pay. Try at least three designs.</p>
     <p class="by">Created by Féidhlim McGowan, University of Galway</p>
-    <div class="mode" role="group" aria-label="Design option">
-      <button id="m1" aria-pressed="true">Same allowance everywhere</button>
-      <button id="m2" aria-pressed="false">Extra allowance for rural areas</button>
-    </div>
   </div>
 </header>
 
@@ -67,19 +63,49 @@ main{padding:24px 0 40px}
 .sub{border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
 .sub h3{font-size:17px;margin:0 0 10px;color:var(--brand)}
 .dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.rural{display:none}.rural.on{display:block}.same.off{display:none}
+.rural{display:none}.rural.on{display:block}.ctl.hide{display:none}.seg.sm{margin:0 0 12px}.seg.sm button{min-height:38px;font-size:15px}.locked .seg.sm{opacity:.45}.same.off{display:none}
 .presets{display:flex;flex-wrap:wrap;gap:8px}
+.calcbar{position:sticky;bottom:0;background:var(--panel);padding:12px 0 4px;margin-top:14px}
+.calc{width:100%;min-height:52px;border:0;border-radius:10px;background:var(--brand);color:#fff;font-size:19px;font-weight:700;cursor:pointer}
+.calc.alt{background:transparent;color:var(--brand);border:2px solid var(--brand)}
+.controls .hint#hint{margin:0 0 8px;color:var(--accent);font-weight:600;min-height:0}
+.locked #ctls2,.done #ctls1,.done #step1 .seg,.done .prev{opacity:.45}
+#step2{border-top:2px solid var(--line);margin-top:22px;padding-top:18px}
+h3.lead{font-size:17px;margin:14px 0 8px;color:var(--ink)}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.seg button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--brand);background:var(--bg);color:var(--brand);font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--brand);color:#fff}.seg button:disabled{cursor:default}
+.prev{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:4px 12px 12px;margin:6px 0 12px}
+.prow{margin-top:8px}.prow .pl{font-size:14px;color:var(--soft);margin-bottom:3px}
+.pbar{display:flex;height:30px;border-radius:6px;overflow:hidden}
+.pbar div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;border-right:2px solid var(--bg)}
+.pbar .tf{background:light-dark(#e9dde3,#4a3340);color:var(--ink)}
+.plab{display:flex;font-size:12px;color:var(--soft)}.plab div{text-align:center;white-space:nowrap;overflow:hidden}
+.hint1{color:var(--accent);font-weight:600;font-size:15px;margin:0 0 8px}
+.out.pending .card:not(#ph){display:none}#ph{display:none}.out.pending #ph{display:block}
+.mode button:disabled{opacity:.5;cursor:default}
 .presets button{min-height:44px;padding:0 14px;border-radius:8px;border:1.5px solid var(--brand);background:transparent;color:var(--brand);font-weight:600;cursor:pointer}
 </style>
 <main class="wrap">
 <div class="grid">
 <section class="controls" aria-label="Design controls">
-  <h2>Your design</h2>
-  <div id="ctls"></div>
-  <div class="presets" aria-label="Example designs">
-    <button data-p="flat">Example: flat</button>
-    <button data-p="prog">Example: progressive</button>
-    <button data-p="steep">Example: steep</button>
+  <div id="step1">
+    <h2>Step 1: Allowance and bands</h2>
+    <h3 class="lead">Tax-free kilometres per year</h3>
+    <div class="seg" role="group" aria-label="Allowance option">
+      <button id="m1" aria-pressed="true">Same allowance everywhere</button>
+      <button id="m2" aria-pressed="false">Extra allowance for rural areas</button>
+    </div>
+    <div id="ctls1"></div>
+    <div class="prev"><h3 class="lead">Your bands</h3><div id="prev"></div></div>
+    <p id="hint1" class="hint1"></p>
+    <button id="conf" class="calc">Confirm bands</button>
+  </div>
+  <div id="step2" hidden>
+    <h2>Step 2: Rates per 1,000 km</h2>
+    <p class="hint">For each car type, choose a <b>uniform increase</b> (the same amount added in each further band) or a <b>tailored increase</b> (set the rate for each band yourself).</p>
+    <div id="ctls2"></div>
+    <div class="calcbar"><p id="hint" class="hint"></p><button id="calc" class="calc">Calculate</button></div>
   </div>
 </section>
 
@@ -97,11 +123,26 @@ main{padding:24px 0 40px}
 details{margin-top:14px;font-size:15px}summary{cursor:pointer;color:var(--brand);font-weight:600;min-height:32px}
 .ass{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12em),1fr));gap:10px;margin-top:8px}.ass label{font-size:14px;display:block}
 .ass .num{width:100%}
+.hb{display:grid;gap:14px}.hrow .hl{font-size:14px;color:var(--soft);margin-bottom:4px}
+.hbar{display:flex;align-items:center;gap:6px;margin:3px 0}.hbar i{display:block;height:16px;border-radius:0 3px 3px 0;min-width:2px}.hbar b{font-size:13px;white-space:nowrap}
+@media(max-width:640px){
+ .wrap{padding:0 12px}.card{padding:14px 12px}.controls{padding:14px 12px}
+ #people thead{display:none}#people,#people tbody{display:block}
+ #people tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 14px;padding:12px 0;border-bottom:1px solid var(--line)}
+ #people td{border:0;padding:2px 0;text-align:left}
+ #people td:nth-child(1),#people td:nth-child(2){grid-column:1/-1}
+ #people td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--soft);font-weight:600}
+ #people td:nth-child(2) br{display:none}#people td:nth-child(2) .note{margin-left:8px}
+}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:15px;margin-top:12px;color:var(--soft)}
 table{border-collapse:collapse;width:100%;font-size:16px}
 th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{color:var(--brand);font-weight:700}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+#rtab th,#rtab td{padding:8px 8px;vertical-align:middle}#rtab td.n{font-size:17px;font-weight:600}#rtab th.n{white-space:nowrap}
+#rtab .tn{font-weight:600}#rtab .bn{display:block;color:var(--ink);font-weight:700}#rtab .br{display:block;font-weight:400;color:var(--soft);font-size:14px}
+#rtab.tr{table-layout:fixed}#rtab.tr th.n{white-space:normal;vertical-align:bottom}#rtab.tr th.n .tn{display:block}#rtab.tr th.n .dot{display:block;margin:0 0 4px auto}#rtab.tr tr>th:first-child{width:76px}#rtab.tr .br{white-space:nowrap}
+@media(max-width:639px){#rtab th,#rtab td{padding:7px 4px;font-size:14px}#rtab td.n{font-size:15px}#rtab .br{font-size:12px}}
 .big{font-size:20px;font-weight:800;color:var(--accent)}
 .you{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr));gap:12px;align-items:end}
 .you label{font-size:15px;font-weight:600;display:block;margin-bottom:4px}
@@ -110,12 +151,12 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .note{font-size:14px;color:var(--soft);margin:8px 0 0}
 svg text{font:13px "Source Sans 3",system-ui,sans-serif;fill:var(--soft)}
 </style>
-<section class="out" aria-live="polite">
-  <div class="card"><h2>In words</h2><p class="story" id="story"></p></div>
+<section class="out pending" aria-live="polite">
+  <div class="card" id="ph"><h2>Your results will appear here</h2><p class="story">Set the tax-free allowance and bands, confirm them, then set the rates and press <b>Calculate</b>.</p></div>
+  <div class="card"><h2>Your design: euro per 1,000 km</h2><p class="note" id="tfnote"></p><table id="rtab"></table></div>
   <div class="card"><h2>Rate per 1,000 km in each band</h2><div class="bars" id="bars"></div><div class="blabs" id="blabs"></div><div class="legend" id="legend"></div></div>
   <div class="card"><h2>What four drivers would pay per year</h2><div class="scroll"><table class="stack" id="people"></table></div><p class="note">Example drivers. “Now” is the 2026 annual motor tax for each car plus the carbon tax on the fuel it uses. “/t CO₂” divides each payment by the car’s estimated yearly emissions, including from charging. Both use the assumptions below. Simplifying assumption: the per-tonne figures treat each whole payment as a price on CO₂. Motor tax also covers road damage and other costs, but for cars registered since July 2008 it is set by test-cycle CO₂ bands (engine size before that). The progressive distance charge (PDC) replaces motor tax only: carbon tax on fuel stays at current rates, so the same pump price applies to private and commercial vehicles. Brian’s CO₂ figure is an assumed typical value for this kind of car.</p>
 <details><summary>Assumptions for carbon tax and emissions</summary><div class="ass" id="ass"></div><p class="note">Carbon tax excludes VAT. Petrol 2.31 kg CO₂ per litre, diesel 2.68 kg. Electricity carries no carbon tax. Electric cars: a home share at the home-charging intensity (night-time charging, no solar panels), the rest at the public-charging intensity. Plug-in hybrids charge only at home. Plug-in hybrid electric share: real-world private cars in Europe average about 45–49% (ICCT and Fraunhofer ISI, 2022).</p></details></div>
-  <div class="card"><h2>Annual distance charge by distance driven</h2><p class="note" id="cnote" style="margin:-6px 0 8px"></p><svg id="chart" width="100%" height="300" role="img" aria-label="Line chart of annual charge by kilometres driven for each car type"></svg></div>
   <div class="card"><h2>What would you pay?</h2>
     <div class="you">
       <div><label for="yt">Your car</label><select id="yt"></select></div>
@@ -125,6 +166,7 @@ svg text{font:13px "Source Sans 3",system-ui,sans-serif;fill:var(--soft)}
     </div>
     <p class="result" id="yr"></p>
   </div>
+  <div class="card"><h2>Annual distance charge by distance driven</h2><p class="note" id="cnote" style="margin:-6px 0 8px"></p><svg id="chart" width="100%" height="300" role="img" aria-label="Line chart of annual charge by kilometres driven for each car type"></svg></div>
 </section>
 </div>
 </main>
@@ -138,19 +180,39 @@ const TYPES=[
   {k:"small",name:"Petrol or diesel, up to 1.6 litres",c:"var(--small)",fuel:"petrol",l:6},
   {k:"large",name:"Petrol or diesel, over 1.6 litres",c:"var(--large)",fuel:"diesel",l:7}];
 const C=[
-  {id:"free",label:"Tax-free kilometres per year",hint:"Kilometres before the tax applies",min:0,max:10000,step:500,v:3000,pre:"",suf:"km",same:1},
-  {id:"ufree",label:"Tax-free kilometres: city or town",hint:"Allowance for households in cities and towns",min:0,max:10000,step:500,v:2000,pre:"",suf:"km",rural:1},
-  {id:"rfree",label:"Tax-free kilometres: rural areas",hint:"Allowance for rural households",min:0,max:15000,step:500,v:4000,pre:"",suf:"km",rural:1},
+  {id:"free",label:"Tax-free kilometres",hint:"Kilometres a year before the tax applies",min:0,max:10000,step:500,v:3000,pre:"",suf:"km"},
+  {id:"rfree",label:"Rural areas",hint:"Tax-free kilometres a year for rural households",min:0,max:15000,step:500,v:6000,pre:"",suf:"km",rural:1},
   {id:"end1",label:"First band ends at",hint:"The first band runs from the tax-free allowance up to here, for everyone",min:1000,max:30000,step:1000,v:10000,pre:"",suf:"km"},
-  {id:"bands",label:"Number of bands",hint:"Bands after the tax-free allowance; the last band has no upper limit",min:1,max:6,step:1,v:3,pre:"",suf:""},
   {id:"width",label:"Width of each later band",hint:"Kilometres in each band after the first (the last band has no upper limit)",min:1000,max:20000,step:1000,v:7000,pre:"",suf:"km"},
-  {id:"mult",label:"Multiply the rate with each band",hint:"Each band’s rate is the previous band’s rate times this, for every car type (×2 doubles it)",min:1,max:4,step:0.25,v:2,pre:"×",suf:""},
-  {id:"top",label:"Multiply the rate in the top band",hint:"The top band’s rate is the band below’s rate times this (×1.5 adds half again)",min:1,max:4,step:0.25,v:1.5,pre:"×",suf:""},
-  {id:"ev",label:"Electric",hint:"Euro per 1,000 km",min:0,max:200,step:5,v:10,pre:"€",suf:"",sub:"Rates in the first band, per 1,000 km",dot:"var(--ev)"},
-  {id:"phev",label:"Plug-in hybrid",hint:"Euro per 1,000 km",min:0,max:200,step:5,v:15,pre:"€",suf:"",dot:"var(--phev)"},
-  {id:"small",label:"Petrol or diesel, up to 1.6 litres",hint:"Euro per 1,000 km",min:0,max:200,step:5,v:20,pre:"€",suf:"",dot:"var(--small)"},
-  {id:"large",label:"Petrol or diesel, over 1.6 litres",hint:"Euro per 1,000 km",min:0,max:200,step:5,v:30,pre:"€",suf:"",dot:"var(--large)"}];
-const PRE={flat:{free:3000,ufree:2000,rfree:4000,end1:10000,bands:1,width:7000,mult:1,top:1,small:25,large:35,phev:20,ev:10},prog:{free:3000,ufree:2000,rfree:4000,end1:10000,bands:3,width:7000,mult:2,top:1.5,small:20,large:30,phev:15,ev:10},steep:{free:5000,ufree:4000,rfree:8000,end1:10000,bands:4,width:5000,mult:3,top:3,small:10,large:20,phev:10,ev:5}};
+  {id:"bands",label:"Number of bands",hint:"Bands after the tax-free allowance; the last band has no upper limit",min:1,max:6,step:1,v:3,pre:"",suf:""},
+  {s2:1,id:"ev",label:"First-band rate",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:10,pre:"€",suf:"",sub:"Electric",dot:"var(--ev)"},
+  {s2:1,id:"ev_i",label:"Added with each further band",hint:"Euro per 1,000 km added in each band after the first",min:0,max:200,step:0.5,v:10,pre:"€",suf:""},
+  {s2:1,tb:1,ty:"ev",id:"ev_t1",label:"Rate in band 2",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:0,pre:"€",suf:""},
+  {s2:1,tb:2,ty:"ev",id:"ev_t2",label:"Rate in band 3",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:0,pre:"€",suf:""},
+  {s2:1,tb:3,ty:"ev",id:"ev_t3",label:"Rate in band 4",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:0,pre:"€",suf:""},
+  {s2:1,tb:4,ty:"ev",id:"ev_t4",label:"Rate in band 5",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:0,pre:"€",suf:""},
+  {s2:1,tb:5,ty:"ev",id:"ev_t5",label:"Rate in band 6",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:0,pre:"€",suf:""},
+  {s2:1,id:"phev",label:"First-band rate",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:15,pre:"€",suf:"",sub:"Plug-in hybrid",dot:"var(--phev)"},
+  {s2:1,id:"phev_i",label:"Added with each further band",hint:"Euro per 1,000 km added in each band after the first",min:0,max:200,step:0.5,v:15,pre:"€",suf:""},
+  {s2:1,tb:1,ty:"phev",id:"phev_t1",label:"Rate in band 2",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:0,pre:"€",suf:""},
+  {s2:1,tb:2,ty:"phev",id:"phev_t2",label:"Rate in band 3",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:0,pre:"€",suf:""},
+  {s2:1,tb:3,ty:"phev",id:"phev_t3",label:"Rate in band 4",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:0,pre:"€",suf:""},
+  {s2:1,tb:4,ty:"phev",id:"phev_t4",label:"Rate in band 5",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:0,pre:"€",suf:""},
+  {s2:1,tb:5,ty:"phev",id:"phev_t5",label:"Rate in band 6",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:0,pre:"€",suf:""},
+  {s2:1,id:"small",label:"First-band rate",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:20,pre:"€",suf:"",sub:"Petrol or diesel, up to 1.6 litres",dot:"var(--small)"},
+  {s2:1,id:"small_i",label:"Added with each further band",hint:"Euro per 1,000 km added in each band after the first",min:0,max:200,step:0.5,v:20,pre:"€",suf:""},
+  {s2:1,tb:1,ty:"small",id:"small_t1",label:"Rate in band 2",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:0,pre:"€",suf:""},
+  {s2:1,tb:2,ty:"small",id:"small_t2",label:"Rate in band 3",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:0,pre:"€",suf:""},
+  {s2:1,tb:3,ty:"small",id:"small_t3",label:"Rate in band 4",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:0,pre:"€",suf:""},
+  {s2:1,tb:4,ty:"small",id:"small_t4",label:"Rate in band 5",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:0,pre:"€",suf:""},
+  {s2:1,tb:5,ty:"small",id:"small_t5",label:"Rate in band 6",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:0,pre:"€",suf:""},
+  {s2:1,id:"large",label:"First-band rate",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:30,pre:"€",suf:"",sub:"Petrol or diesel, over 1.6 litres",dot:"var(--large)"},
+  {s2:1,id:"large_i",label:"Added with each further band",hint:"Euro per 1,000 km added in each band after the first",min:0,max:200,step:0.5,v:30,pre:"€",suf:""},
+  {s2:1,tb:1,ty:"large",id:"large_t1",label:"Rate in band 2",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:0,pre:"€",suf:""},
+  {s2:1,tb:2,ty:"large",id:"large_t2",label:"Rate in band 3",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:0,pre:"€",suf:""},
+  {s2:1,tb:3,ty:"large",id:"large_t3",label:"Rate in band 4",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:0,pre:"€",suf:""},
+  {s2:1,tb:4,ty:"large",id:"large_t4",label:"Rate in band 5",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:0,pre:"€",suf:""},
+  {s2:1,tb:5,ty:"large",id:"large_t5",label:"Rate in band 6",hint:"Euro per 1,000 km",min:0,max:200,step:0.5,v:0,pre:"€",suf:""}];
 const PEOPLE=[
   {n:"Aoife",d:"Lives in a city, drives to the shops and to visit family",car:"2007 1.2-litre petrol hatchback (engine-size band 1,101–1,200 cc)",t:"small",km:6000,loc:"u",now:330},
   {n:"Brian",d:"Lives in a rural area, commutes 40 km each way",car:"2016 2-litre diesel SUV, 145 g/km NEDC (band C)",t:"large",km:25000,loc:"r",now:400},
@@ -162,29 +224,31 @@ const grid=()=>(A.home/100*A.ghome+(1-A.home/100)*A.gpub)/1000; // kg per kWh
 const fuelKm=(t,k)=>t==="phev"?k*(1-A.phevel/100):k; // km driven on fuel
 const co2=(t,k)=>{const T=TYPES.find(y=>y.k===t);let kg=T.fuel?fuelKm(t,k)/100*A[t]*KG[T.fuel]:0;if(t==="ev")kg+=k/100*A.evkwh*grid();if(t==="phev")kg+=k*A.phevel/100/100*A.phevkwh*A.ghome/1000;return kg/1000}; // tonnes
 const carbon=(t,k)=>{const T=TYPES.find(y=>y.k===t);return T.fuel?fuelKm(t,k)/100*A[t]*KG[T.fuel]/1000*A.ct:0};
-let S={rural:false};C.forEach(c=>S[c.id]=c.v);
-try{const s=JSON.parse(localStorage.getItem("kmtax12")||"null");if(s){Object.assign(S,s.S||{});Object.assign(A,s.A||{})}}catch(e){}
+let S={rural:false};C.forEach(c=>S[c.id]=c.tb?S[c.ty]+c.tb*S[c.ty+"_i"]:c.v);TYPES.forEach(t=>S[t.k+"_m"]="u");
+try{const s=JSON.parse(localStorage.getItem("kmtax16")||"null");if(s){Object.assign(S,s.S||{});Object.assign(A,s.A||{})}}catch(e){}
+let D={...S}; // draft design, applied to S on Calculate
 const eur=v=>"€"+Math.round(v).toLocaleString("en-IE");
 const eur2=v=>"€"+(Math.round(v*100)/100).toLocaleString("en-IE",{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
 const km=v=>Math.round(v).toLocaleString("en-IE")+" km";
 const fmt=(c,v)=>c.pre==="€"||c.pre==="×"?v.toLocaleString("en-IE",{maximumFractionDigits:2}):Math.round(v).toLocaleString("en-IE");
 
 // build controls
-const box=document.getElementById("ctls");
-box.innerHTML=C.map(c=>`${c.sub?`<div class="sub"><h3>${c.sub}</h3></div>`:""}<div class="ctl${c.rural?" rural":""}${c.same?" same":""}" id="w_${c.id}">
-<label for="r_${c.id}">${c.dot?`<span class="dot" style="background:${c.dot}"></span>`:""}${c.label}</label><p class="hint">${c.hint}</p>
+const ctlHTML=c=>`${c.sub?`<div class="sub"><h3>${c.dot?`<span class="dot" style="background:${c.dot}"></span>`:""}${c.sub}</h3><div class="seg sm" role="group" aria-label="How rates rise for ${c.sub}"><button data-t="${c.id}" data-m="u" aria-pressed="true">Uniform increase</button><button data-t="${c.id}" data-m="t" aria-pressed="false">Tailored increase</button></div></div>`:""}<div class="ctl${c.rural?" rural":""}${c.id.endsWith("_i")?" uni":""}${c.tb?" tai":""}" id="w_${c.id}">
+<label for="r_${c.id}">${c.label}</label><p class="hint">${c.hint}</p>
 <div class="row"><input type="range" id="r_${c.id}" min="${c.min}" max="${c.max}" step="${c.step}">
 <div class="num">${c.pre?`<span>${c.pre}</span>`:""}<input id="n_${c.id}" inputmode="decimal" aria-label="${c.label}">${c.suf?`<span>${c.suf}</span>`:""}</div></div>
-<div class="check" id="k_${c.id}" role="alert"></div></div>`).join("");
+<div class="check" id="k_${c.id}" role="alert"></div></div>`;
+document.getElementById("ctls1").innerHTML=C.filter(c=>!c.s2).map(ctlHTML).join("");
+document.getElementById("ctls2").innerHTML=C.filter(c=>c.s2).map(ctlHTML).join("");
 
 const parse=s=>{const t=String(s).replace(/[€×x\s,]/g,"").replace(/km$/i,"");return t===""||isNaN(+t)?NaN:+t};
-function setVal(c,v){S[c.id]=v;document.getElementById("r_"+c.id).value=v;document.getElementById("n_"+c.id).value=fmt(c,v);hideCheck(c);render()}
+function setVal(c,v){D[c.id]=v;document.getElementById("r_"+c.id).value=v;document.getElementById("n_"+c.id).value=fmt(c,v);hideCheck(c);if(c.s2)dirty();else preview()}
 function hideCheck(c){const k=document.getElementById("k_"+c.id);k.className="check";k.innerHTML=""}
 function showCheck(c,msg,opts){const k=document.getElementById("k_"+c.id);k.className="check on";
   k.innerHTML=`<div>${msg}</div>`+opts.map((o,i)=>`<button class="${i===0?"pri":""}" data-v="${o.v}">${o.t}</button>`).join("");
   k.querySelectorAll("button").forEach(b=>b.onclick=()=>setVal(c,+b.dataset.v))}
 function typed(c){
-  const el=document.getElementById("n_"+c.id),raw=el.value,v=parse(raw),old=S[c.id];
+  const el=document.getElementById("n_"+c.id),raw=el.value,v=parse(raw),old=D[c.id];
   if(isNaN(v)){showCheck(c,`“${raw}” isn't a number.`,[{t:"Keep "+fmt(c,old),v:old}]);return}
   const snap=x=>Math.round(x/c.step)*c.step;
   if(v<0){showCheck(c,`The value can't be negative.`,[{t:"Use "+fmt(c,Math.min(c.max,-v)),v:snap(Math.min(c.max,-v))},{t:"Keep "+fmt(c,old),v:old}]);return}
@@ -197,52 +261,102 @@ function typed(c){
   if(v>c.max||v<c.min){const cl=Math.min(c.max,Math.max(c.min,v));showCheck(c,`${fmt(c,v)} is outside the range ${fmt(c,c.min)} to ${fmt(c,c.max)}.`,[{t:"Use "+fmt(c,cl),v:snap(cl)},{t:"Keep "+fmt(c,old),v:old}]);return}
   setVal(c,snap(v))}
 C.forEach(c=>{const r=document.getElementById("r_"+c.id),n=document.getElementById("n_"+c.id);
-  r.value=S[c.id];n.value=fmt(c,S[c.id]);
+  r.value=D[c.id];n.value=fmt(c,D[c.id]);
   r.addEventListener("input",()=>setVal(c,+r.value));
   n.addEventListener("change",()=>typed(c));
   n.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();typed(c)}})});
 
+// uniform or tailored increase per car type
+function showRates(){TYPES.forEach(t=>{const tai=D[t.k+"_m"]==="t";
+  document.querySelectorAll(`#ctls2 button[data-t="${t.k}"]`).forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===(tai?"t":"u")));
+  const n=v=>Math.round(v).toLocaleString("en-IE"),de=b=>D.end1+b*D.width;
+  const br=b=>{const hi=b===D.bands-1?"+":"–"+n(de(b)),lo=b===0?n(D.free):n(de(b-1));return b===0&&D.rural?`(${lo}${hi} km; rural ${n(D.rfree)}${hi} km)`:`(${lo}${hi} km)`};
+  document.querySelector(`label[for="r_${t.k}"]`).textContent=tai?"Rate in band 1 "+br(0):"First-band rate";
+  C.filter(c=>c.ty===t.k&&c.tb<D.bands).forEach(c=>document.querySelector(`label[for="r_${c.id}"]`).textContent=`Rate in band ${c.tb+1} `+br(c.tb));
+  const one=D.bands<2;document.getElementById("w_"+t.k+"_i").classList.toggle("hide",tai||one);
+  document.querySelectorAll(`#ctls2 .seg.sm button[data-t="${t.k}"]`)[0].parentNode.style.display=one?"none":"";
+  C.filter(c=>c.ty===t.k).forEach(c=>document.getElementById("w_"+c.id).classList.toggle("hide",!tai||c.tb>=D.bands))})}
+document.querySelectorAll("#ctls2 .seg.sm button").forEach(b=>b.onclick=()=>{const k=b.dataset.t;
+  if(b.dataset.m==="t"&&D[k+"_m"]!=="t")C.filter(c=>c.ty===k).forEach(c=>setVal(c,Math.min(c.max,D[k]+c.tb*D[k+"_i"])));
+  D[k+"_m"]=b.dataset.m;showRates();dirty()});
 // mode
 const m1=document.getElementById("m1"),m2=document.getElementById("m2");
-function setMode(r){S.rural=r;m1.setAttribute("aria-pressed",!r);m2.setAttribute("aria-pressed",r);
-  document.querySelectorAll(".rural").forEach(e=>e.classList.toggle("on",r));document.querySelectorAll(".same").forEach(e=>e.classList.toggle("off",r));render()}
+function setMode(r,init){D.rural=r;m1.setAttribute("aria-pressed",!r);m2.setAttribute("aria-pressed",r);
+  document.querySelectorAll("#ctls1 .rural").forEach(e=>e.classList.toggle("on",r));
+  document.querySelector('label[for="r_free"]').textContent=r?"Cities and towns":"Tax-free kilometres";
+  if(!init)preview()}
 m1.onclick=()=>setMode(false);m2.onclick=()=>setMode(true);
-document.querySelectorAll(".presets button").forEach(b=>b.onclick=()=>{const p=PRE[b.dataset.p];C.forEach(c=>{if(p[c.id]!==undefined)setVal(c,p[c.id])})});
+// band preview from the draft
+const dk=v=>(v/1000).toLocaleString("en-IE",{maximumFractionDigits:1})+"k";
+function preview(){
+  const ed=b=>D.end1+b*D.width,max=D.bands>1?ed(D.bands-2)+D.width:Math.max(D.end1,D.free,D.rural?D.rfree:0)+D.width;
+  const shades=["#83003d","#a80050","#c4306f","#d85a8c","#e283a9","#eba7c2"];
+  const row=(name,a)=>{const segs=[{lo:0,hi:Math.min(a,max),t:"Tax-free",tf:1}];
+    for(let b=0;b<D.bands;b++){const lo=Math.max(a,b===0?0:ed(b-1)),hi=b===D.bands-1?max:ed(b);if(hi>lo)segs.push({lo,hi,t:"Band "+(b+1),c:shades[b],open:b===D.bands-1})}
+    return `<div class="prow">${name?`<div class="pl">${name}</div>`:""}<div class="pbar">`+segs.map(s=>`<div class="${s.tf?"tf":""}" style="flex:${s.hi-s.lo};${s.c?"background:"+s.c:""}">${s.t}</div>`).join("")+`</div><div class="plab">`+segs.map(s=>`<div style="flex:${s.hi-s.lo}">${s.open?dk(s.lo)+"+":(s.lo?dk(s.lo):"0")+"–"+dk(s.hi)}</div>`).join("")+`</div></div>`};
+  let h=D.rural?row("Cities and towns",D.free)+row("Rural areas",D.rfree):row("",D.free);
+  if(Math.max(D.free,D.rural?D.rfree:0)>=D.end1)h+=`<p class="hint1">The tax-free allowance reaches past the end of the first band, so that band is skipped.</p>`;
+  document.getElementById("prev").innerHTML=h;document.getElementById("hint1").textContent=""}
+// two-step flow
+let confirmed=false,locked=false;const panel=document.querySelector(".controls"),calc=document.getElementById("calc"),hint=document.getElementById("hint"),conf=document.getElementById("conf"),step2=document.getElementById("step2");
+const out=document.querySelector(".out");
+function dirty(){if(!locked)hint.textContent="Press Calculate to update the results"}
+function confirmBands(on){confirmed=on;panel.classList.toggle("done",on);
+  panel.querySelectorAll("#ctls1 input").forEach(e=>e.disabled=on);m1.disabled=on;m2.disabled=on;
+  conf.textContent=on?"Change bands":"Confirm bands";conf.classList.toggle("alt",on)}
+function lock(on){locked=on;panel.classList.toggle("locked",on);
+  panel.querySelectorAll("#ctls2 input,#ctls2 .seg button").forEach(e=>e.disabled=on);
+  calc.textContent=on?"Change rates":"Calculate";calc.classList.toggle("alt",on);if(on)hint.textContent=""}
+const pendingCheck=sel=>panel.querySelector(sel+" .check.on");
+conf.onclick=()=>{
+  if(confirmed){confirmBands(false);lock(false);dirty();return}
+  C.filter(c=>!c.s2).forEach(c=>{if(document.activeElement===document.getElementById("n_"+c.id))typed(c)});
+  if(pendingCheck("#ctls1")){document.getElementById("hint1").textContent="Check the highlighted value first";return}
+  confirmBands(true);showRates();step2.hidden=false;dirty();step2.scrollIntoView({behavior:"smooth",block:"start"})};
+calc.onclick=()=>{if(locked){lock(false);dirty();return}
+  C.filter(c=>c.s2).forEach(c=>{if(document.activeElement===document.getElementById("n_"+c.id))typed(c)});
+  if(pendingCheck("#ctls2")){hint.textContent="Check the highlighted value first";return}
+  S={...D};out.classList.remove("pending");render();lock(true);
+  if(window.innerWidth<900)out.scrollIntoView({behavior:"smooth"})};
 
 // model
-const rate=(t,b)=>b>0&&b===S.bands-1?S[t]*Math.pow(S.mult,b-1)*S.top:S[t]*Math.pow(S.mult,b);
-const allow=loc=>S.rural?(loc==="r"?S.rfree:S.ufree):S.free;
+const rate=(t,b)=>S[t+"_m"]==="t"?(b===0?S[t]:S[t+"_t"+b]):S[t]+b*S[t+"_i"];
+const allow=loc=>S.rural&&loc==="r"?S.rfree:S.free;
 const edge=b=>S.end1+b*S.width; // upper edge of band b
 function charge(t,k,loc){const a=allow(loc);let tot=0;
   for(let b=0;b<S.bands;b++){const lo=Math.max(a,b===0?0:edge(b-1)),hi=b===S.bands-1?Infinity:edge(b),amt=Math.max(0,Math.min(k,hi)-lo);tot+=amt/1000*rate(t,b)}return tot}
 const kk=v=>(v/1000).toLocaleString("en-IE",{maximumFractionDigits:1});
-function bandLabel(b){const hi=edge(b);const lo=b===0?(S.rural?`${kk(S.ufree)}k (rural ${kk(S.rfree)}k)`:`${kk(S.free)}k`):kk(edge(b-1))+"k";return b===S.bands-1?`${b===0?lo:kk(edge(b-1))+"k"}+ km`:`${lo}–${kk(hi)}k km`}
+function bandLabel(b){const hi=edge(b);const lo=b===0?(S.rural?`${kk(S.free)}k (rural ${kk(S.rfree)}k)`:`${kk(S.free)}k`):kk(edge(b-1))+"k";return b===S.bands-1?`${b===0?lo:kk(edge(b-1))+"k"}+ km`:`${lo}–${kk(hi)}k km`}
 
 // your car select
 const yt=document.getElementById("yt");yt.innerHTML=TYPES.map(t=>`<option value="${t.k}">${t.name}</option>`).join("");
 ["yt","yk","yl","ym"].forEach(id=>document.getElementById(id).addEventListener("input",render));
 
-function render(){
-  try{localStorage.setItem("kmtax12",JSON.stringify({S,A}))}catch(e){}
-  // story
-  const PH={ev:"an electric car",phev:"a plug-in hybrid",small:"a petrol or diesel car up to 1.6 litres",large:"a petrol or diesel car over 1.6 litres"};
-  const rl=b=>TYPES.map((t,i)=>`${i===TYPES.length-1?"and ":""}<b>${eur2(rate(t.k,b))}</b> for ${PH[t.k]}`).join(", ");
-  let s=S.rural?`The first <b>${km(S.ufree)}</b> each year are tax-free in cities and towns, and the first <b>${km(S.rfree)}</b> in rural areas. `:`The first <b>${km(S.free)}</b> each year are tax-free. `;
-  if(S.bands===1)s+=`After that, every 1,000 km costs ${rl(0)}.`;
-  else s+=`After that there are <b>${S.bands} bands</b>: the first runs to ${km(S.end1)} for everyone${S.bands>2?`, the next ${S.bands===3?"to "+km(edge(1)):"are "+km(S.width)+" wide"}`:""}, and the last has no upper limit. In the first band, every 1,000 km costs ${rl(0)}. `+(()=>{const w=m=>m===1?"stays the same":m===2?"<b>doubles</b>":m===1.5?"rises by <b>half</b>":`is multiplied by <b>${m.toLocaleString("en-IE")}</b>`;
-     if(S.bands===2)return `In the top band the rate ${w(S.top)}.`;
-     if(S.mult===S.top)return `The rate ${w(S.mult)} in each further band.`;
-     return S.bands===3?`The rate ${w(S.mult)} in the second band, then ${w(S.top)} again in the top band.`:`The rate ${w(S.mult)} in each band up to the top band, where it ${w(S.top)} again.`})();
-  document.getElementById("story").innerHTML=s;
+function render(){document.getElementById("ylw").classList.toggle("on",!!S.rural);
+  try{localStorage.setItem("kmtax16",JSON.stringify({S,A}))}catch(e){}
+  // rates table
+  const narrowT=window.innerWidth<640,SH={ev:"Electric",phev:"Plug-in hybrid",small:"Up to 1.6&nbsp;l",large:"Over 1.6&nbsp;l"};
+  const rng=b=>{const lo=b===0?(S.rural?`${kk(S.free)}k / ${kk(S.rfree)}k`:kk(S.free)+"k"):kk(edge(b-1))+"k";return b===S.bands-1?lo+"+ km":`${lo}–${kk(edge(b))}k km`};
+  const bh=b=>`<span class="bn">Band ${b+1}</span><span class="br">${rng(b)}</span>`;
+  const tn=t=>`<span class="tn" style="color:${t.c}"><span class="dot" style="background:${t.c}"></span>${narrowT?SH[t.k]:t.name}</span>`;
+  const bs=[...Array(S.bands).keys()];
+  const trp=narrowT&&S.bands>3;document.getElementById("rtab").className=trp?"tr":"";document.getElementById("rtab").innerHTML=trp
+    ?`<tr><th></th>${TYPES.map(t=>`<th class="n">${tn(t)}</th>`).join("")}</tr>`+bs.map(b=>`<tr><th>${bh(b)}</th>${TYPES.map(t=>`<td class="n">${eur2(rate(t.k,b))}</td>`).join("")}</tr>`).join("")
+    :`<tr><th>Car type</th>${bs.map(b=>`<th class="n">${bh(b)}</th>`).join("")}</tr>`+TYPES.map(t=>`<tr><td>${tn(t)}</td>${bs.map(b=>`<td class="n">${eur2(rate(t.k,b))}</td>`).join("")}</tr>`).join("");
+  document.getElementById("tfnote").innerHTML=S.rural?`The first <b>${km(S.free)}</b> a year are tax-free in cities and towns, and the first <b>${km(S.rfree)}</b> in rural areas. Band 1 starts where the allowance ends.`:`The first <b>${km(S.free)}</b> a year are tax-free. The last band has no upper limit.`;
   // vertical bars
   const maxR=Math.max(1,...TYPES.map(t=>rate(t.k,S.bands-1)));
-  let h=`<div class="free">Tax-free</div>`,lab=`<div>0–${S.rural?kk(S.ufree)+"k (rural "+kk(S.rfree)+"k)":kk(S.free)+"k"} km</div>`;
+  let h=`<div class="free">Tax-free</div>`,lab=`<div>0–${S.rural?kk(S.free)+"k (rural "+kk(S.rfree)+"k)":kk(S.free)+"k"} km</div>`;
   for(let b=0;b<S.bands;b++){h+=`<div class="grp">`+TYPES.map(t=>{const r=rate(t.k,b);return `<div class="col" style="height:${r/maxR*100}%;background:${t.c}" title="${t.name}: ${eur2(r)}"><span>${eur2(r)}</span></div>`}).join("")+`</div>`;lab+=`<div>${bandLabel(b)}</div>`}
-  document.getElementById("bars").innerHTML=h;document.getElementById("blabs").innerHTML=lab;
+  const narrow=window.innerWidth<640,barsEl=document.getElementById("bars"),labsEl=document.getElementById("blabs");
+  if(narrow){let v=`<div class="hrow"><div class="hl">0–${S.rural?kk(S.free)+"k (rural "+kk(S.rfree)+"k)":kk(S.free)+"k"} km: tax-free</div></div>`;
+    for(let b=0;b<S.bands;b++)v+=`<div class="hrow"><div class="hl">${bandLabel(b)}</div>`+TYPES.map(t=>{const r=rate(t.k,b);return `<div class="hbar"><i style="width:${r/maxR*80}%;background:${t.c}"></i><b>${eur2(r)}</b></div>`}).join("")+`</div>`;
+    barsEl.className="hb";barsEl.innerHTML=v;labsEl.innerHTML="";labsEl.style.display="none"}
+  else{barsEl.className="bars";barsEl.innerHTML=h;labsEl.innerHTML=lab;labsEl.style.display=""}
   document.getElementById("legend").innerHTML=TYPES.map(t=>`<span><span class="dot" style="background:${t.c}"></span>${t.name}</span>`).join("");
   // people
   document.getElementById("people").innerHTML=`<thead><tr><th>Driver</th><th class="n">Km a year</th><th class="n">Now: motor tax + carbon tax</th><th class="n">PDC: distance charge + carbon tax</th></tr></thead><tbody>`+
-    PEOPLE.map(p=>{const v=charge(p.t,p.km,p.loc),c=carbon(p.t,p.km),T=TYPES.find(y=>y.k===p.t),t=co2(p.t,p.km),pt=x=>t>0?`<span style="white-space:nowrap">${eur(x/t)}/t CO₂</span>`:"";return `<tr><td><b style="color:${T.c}">${p.n}</b> <span class="dot" style="background:${T.c};margin-left:4px"></span><br><span class="note">${p.car}. ${p.d}</span></td><td class="n">${p.km.toLocaleString("en-IE")}<br><span class="note"><span style="white-space:nowrap">${t.toLocaleString("en-IE",{maximumFractionDigits:2})} t CO₂</span></span></td><td class="n"><b class="big" style="color:var(--ink)">${eur(p.now+c)}</b><br><span class="note">${eur(p.now)} + ${eur(c)}<br>${pt(p.now+c)}</span></td><td class="n"><b class="big">${eur(v+c)}</b><br><span class="note">${eur(v)} + ${eur(c)}<br>${pt(v+c)}</span></td></tr>`}).join("")+`</tbody>`;
+    PEOPLE.map(p=>{const v=charge(p.t,p.km,p.loc),c=carbon(p.t,p.km),T=TYPES.find(y=>y.k===p.t),t=co2(p.t,p.km),pt=x=>t>0?`<span style="white-space:nowrap">${eur(x/t)}/t CO₂</span>`:"";return `<tr><td><b style="color:${T.c}">${p.n}</b> <span class="dot" style="background:${T.c};margin-left:4px"></span><br><span class="note">${p.car}. ${p.d}</span></td><td class="n">${p.km.toLocaleString("en-IE")} km<br><span class="note"><span style="white-space:nowrap">${t.toLocaleString("en-IE",{maximumFractionDigits:2})} t CO₂</span></span></td><td class="n" data-l="Now"><b class="big" style="color:var(--ink)">${eur(p.now+c)}</b><br><span class="note">${eur(p.now)} + ${eur(c)}<br>${pt(p.now+c)}</span></td><td class="n" data-l="Under PDC"><b class="big">${eur(v+c)}</b><br><span class="note">${eur(v)} + ${eur(c)}<br>${pt(v+c)}</span></td></tr>`}).join("")+`</tbody>`;
   draw();
   // you
   const t=yt.value,k=parse(document.getElementById("yk").value),loc=document.getElementById("yl").value,now=parse(document.getElementById("ym").value);
@@ -280,7 +394,8 @@ function draw(){document.getElementById("cnote").textContent="Distance charge on
   ends.forEach(e=>{let y=Y(e.v)-6;if(y<last+15)y=last+15;last=y;g+=`<text x="${W-r}" y="${y}" text-anchor="end" style="fill:${e.T.c};font-weight:700">${eur(e.v)}</text>`});
   svg.style.color="var(--ink)";svg.innerHTML=g}
 new ResizeObserver(draw).observe(svg);
-setMode(!!S.rural);
+let lastNarrow=window.innerWidth<640;window.addEventListener("resize",()=>{const n=window.innerWidth<640;if(n!==lastNarrow){lastNarrow=n;render()}});
+setMode(!!S.rural,true);preview();showRates();render();
 }
 </script>
 </body>
